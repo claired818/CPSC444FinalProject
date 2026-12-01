@@ -196,19 +196,117 @@ for (let x = 17; x <= 42; x += 12.5) {
     });
 }
 
-//Rocks
-// modelLoader.load("models/rock1.glb", (gltf)=> {
-//     const rock = gltf.scene;
-//     rock.scale.set(7, 7, 7);
+// Trees
+modelLoader.load("models/tree.glb", (gtlf) => {
+    const tree = gtlf.scene;
+    tree.scale.set(6, 6, 6);
+    tree.position.set(-29, 10, -30);
 
-//     rock.traverse((part) => {
-//         if (part.isMesh) {
-//             part.castShadow = true;
-//         }
-//     });
+    tree.traverse((part) => {
+        if (part.isMesh) {
+            part.castShadow = true;
+            part.receiveShadow = true;
+        }
+    });
 
-//     scene.add(rock);
-// });
+    scene.add(tree);
+});
+
+modelLoader.load("models/tree.glb", (gtlf) => {
+    const tree = gtlf.scene;
+    tree.scale.set(6, 6, 6);
+    tree.position.set(-32, 10, -7);
+    tree.rotation.y = Math.PI * 0.25;
+
+    tree.traverse((part) => {
+        if (part.isMesh) {
+            part.castShadow = true;
+            part.receiveShadow = true;
+        }
+    });
+
+    scene.add(tree);
+});
+
+modelLoader.load("models/tree.glb", (gtlf) => {
+    const tree = gtlf.scene;
+    tree.scale.set(6, 6, 6);
+    tree.position.set(-15, 10, 12);
+    tree.rotation.y = Math.PI * 0.5;
+
+    tree.traverse((part) => {
+        if (part.isMesh) {
+            part.castShadow = true;
+            part.receiveShadow = true;
+        }
+    });
+
+    scene.add(tree);
+});
+
+modelLoader.load("models/tree.glb", (gtlf) => {
+    const tree = gtlf.scene;
+    tree.scale.set(6, 6, 6);
+    tree.position.set(-31, 10, 30);
+    tree.rotation.y = Math.PI * 0.75;
+
+    tree.traverse((part) => {
+        if (part.isMesh) {
+            part.castShadow = true;
+            part.receiveShadow = true;
+        }
+    });
+
+    scene.add(tree);
+});
+
+modelLoader.load("models/tree.glb", (gtlf) => {
+    const tree = gtlf.scene;
+    tree.scale.set(6, 6, 6);
+    tree.position.set(24, 10, -20);
+    tree.rotation.y = Math.PI;
+
+    tree.traverse((part) => {
+        if (part.isMesh) {
+            part.castShadow = true;
+            part.receiveShadow = true;
+        }
+    });
+
+    scene.add(tree);
+});
+
+modelLoader.load("models/tree.glb", (gtlf) => {
+    const tree = gtlf.scene;
+    tree.scale.set(6, 6, 6);
+    tree.position.set(12, 10, 10);
+    tree.rotation.y = Math.PI * 1.25;
+
+    tree.traverse((part) => {
+        if (part.isMesh) {
+            part.castShadow = true;
+            part.receiveShadow = true;
+        }
+    });
+
+    scene.add(tree);
+});
+
+modelLoader.load("models/tree.glb", (gtlf) => {
+    const tree = gtlf.scene;
+    tree.scale.set(6, 6, 6);
+    tree.position.set(24, 10, 25);
+    tree.rotation.y = Math.PI * 1.5;
+
+    tree.traverse((part) => {
+        if (part.isMesh) {
+            part.castShadow = true;
+            part.receiveShadow = true;
+        }
+    });
+
+    scene.add(tree);
+});
 
 // Animate
 function animate() {
