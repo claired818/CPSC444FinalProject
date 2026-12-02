@@ -33,6 +33,9 @@ controls.dampingFactor = 1;
 // GLTF Loader
 const modelLoader = new GLTFLoader();
 
+// Texture Loader
+const textureLoader = new THREE.TextureLoader();
+
 // Ambient Light
 const ambientLight = new THREE.AmbientLight(
     0xffffff,
@@ -231,7 +234,7 @@ modelLoader.load("models/tree.glb", (gtlf) => {
 modelLoader.load("models/tree.glb", (gtlf) => {
     const tree = gtlf.scene;
     tree.scale.set(6, 6, 6);
-    tree.position.set(-15, 10, 12);
+    tree.position.set(-17, 10, 7);
     tree.rotation.y = Math.PI * 0.5;
 
     tree.traverse((part) => {
@@ -248,6 +251,22 @@ modelLoader.load("models/tree.glb", (gtlf) => {
     const tree = gtlf.scene;
     tree.scale.set(6, 6, 6);
     tree.position.set(-31, 10, 30);
+    tree.rotation.y = Math.PI * 0.75;
+
+    tree.traverse((part) => {
+        if (part.isMesh) {
+            part.castShadow = true;
+            part.receiveShadow = true;
+        }
+    });
+
+    scene.add(tree);
+});
+
+modelLoader.load("models/tree.glb", (gtlf) => {
+    const tree = gtlf.scene;
+    tree.scale.set(6, 6, 6);
+    tree.position.set(-17, 10, 26);
     tree.rotation.y = Math.PI * 0.75;
 
     tree.traverse((part) => {
@@ -295,7 +314,7 @@ modelLoader.load("models/tree.glb", (gtlf) => {
 modelLoader.load("models/tree.glb", (gtlf) => {
     const tree = gtlf.scene;
     tree.scale.set(6, 6, 6);
-    tree.position.set(24, 10, 25);
+    tree.position.set(27, 10, 25);
     tree.rotation.y = Math.PI * 1.5;
 
     tree.traverse((part) => {
@@ -307,6 +326,19 @@ modelLoader.load("models/tree.glb", (gtlf) => {
 
     scene.add(tree);
 });
+
+// Water
+const waterGeo = new THREE.CylinderGeometry(7, 7, 1);
+const waterMat = new THREE.MeshStandardMaterial({
+    map: textureLoader.load("textures/water/water_color.jpg"),
+    normalMap: textureLoader.load("textures/water/water_norm.jpg"),
+    aoMap: textureLoader.load("textures/water/water_occ.jpg"),
+    roughnessMap: textureLoader.load("textures/water/water_rough.jpg")
+});
+const water = new THREE.Mesh(waterGeo, waterMat);
+water.position.set(36, 0.5, 33);
+
+scene.add(water);
 
 // Animate
 function animate() {
