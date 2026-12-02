@@ -50,13 +50,13 @@ const directionalLight = new THREE.DirectionalLight(
     1
 );
 
-directionalLight.position.set(-15, 15, 50);
+directionalLight.position.set(0, 15, 50);
 directionalLight.castShadow = true;
 
 scene.add(directionalLight);
 
 const target = new THREE.Object3D();
-target.position.set(-15, 0, 0);
+// target.position.set(-15, 0, 0);
 scene.add(target);
 directionalLight.target = target;
 
@@ -356,6 +356,38 @@ const water = new THREE.Mesh(waterGeo, waterMat);
 water.position.set(36, 0.5, 33);
 
 scene.add(water);
+
+let cows = [];
+// Starter Cows
+modelLoader.load("models/blackCow.glb", (gtlf) => {
+    const cow = gtlf.scene;
+    // cow.scale.set(3, 3, 3);
+    cow.position.set(-1.5, 0.5, 0);
+
+    cow.traverse((part) => {
+        if (part.isMesh) {
+            part.castShadow = true;
+            part.receiveShadow = true;
+        }
+    });
+
+    scene.add(cow);
+});
+
+modelLoader.load("models/redCow.glb", (gtlf) => {
+    const cow = gtlf.scene;
+    // cow.scale.set(3, 3, 3);
+    cow.position.set(1.5, 0.5, 0);
+
+    cow.traverse((part) => {
+        if (part.isMesh) {
+            part.castShadow = true;
+            part.receiveShadow = true;
+        }
+    });
+
+    scene.add(cow);
+});
 
 // Animate
 function animate() {
