@@ -335,6 +335,18 @@ const waterMat = new THREE.MeshStandardMaterial({
     aoMap: textureLoader.load("textures/water/water_occ.jpg"),
     roughnessMap: textureLoader.load("textures/water/water_rough.jpg")
 });
+waterMat.map.wrapS = THREE.RepeatWrapping;
+waterMat.map.wrapT = THREE.RepeatWrapping;
+waterMat.map.repeat.set(1.5, 1.5);
+waterMat.normalMap.wrapS = THREE.RepeatWrapping;
+waterMat.normalMap.wrapT = THREE.RepeatWrapping;
+waterMat.normalMap.repeat.set(1.5, 1.5);
+waterMat.aoMap.wrapS = THREE.RepeatWrapping;
+waterMat.aoMap.wrapT = THREE.RepeatWrapping;
+waterMat.aoMap.repeat.set(1.5, 1.5);
+waterMat.roughnessMap.wrapS = THREE.RepeatWrapping;
+waterMat.roughnessMap.wrapT = THREE.RepeatWrapping;
+waterMat.roughnessMap.repeat.set(1.5, 1.5);
 const water = new THREE.Mesh(waterGeo, waterMat);
 water.position.set(36, 0.5, 33);
 
