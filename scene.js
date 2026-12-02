@@ -50,13 +50,13 @@ const directionalLight = new THREE.DirectionalLight(
     1
 );
 
-directionalLight.position.set(0, 15, 50);
+directionalLight.position.set(-15, 15, 50);
 directionalLight.castShadow = true;
 
 scene.add(directionalLight);
 
 const target = new THREE.Object3D();
-// target.position.set(0, 0, -50);
+target.position.set(-15, 0, 0);
 scene.add(target);
 directionalLight.target = target;
 
@@ -65,7 +65,12 @@ const helper = new THREE.DirectionalLightHelper( directionalLight, 5 );
 
 // Ground
 const groundGeometry = new THREE.BoxGeometry(100, 1, 90);
-const groundMaterial = new THREE.MeshStandardMaterial({color: 0x88ff88});
+const groundMaterial = new THREE.MeshStandardMaterial({
+    map: textureLoader.load("textures/ground/ground_diff.jpg"),
+    normalMap: textureLoader.load("textures/ground/ground_nor.jpg"),
+    aoMap: textureLoader.load("textures/ground/ground_ao.jpg"),
+    roughnessMap: textureLoader.load("textures/ground/ground_rough.jpg")
+});
 const ground = new THREE.Mesh(
     groundGeometry,
     groundMaterial
