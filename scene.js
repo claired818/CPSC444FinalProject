@@ -357,11 +357,12 @@ water.position.set(36, 0.5, 33);
 
 scene.add(water);
 
-let cows = [];
 // Starter Cows
+let cows = []; // contains {model, direction, genetics, mixer, idle, walk}
 modelLoader.load("models/blackCow.glb", (gtlf) => {
     const cow = gtlf.scene;
-    // cow.scale.set(3, 3, 3);
+    let direction = Math.floor(Math.random() * 7);
+    cow.rotation.y = Math.PI * (direction * 0.25);
     cow.position.set(-1.5, 0.5, 0);
 
     cow.traverse((part) => {
@@ -372,11 +373,20 @@ modelLoader.load("models/blackCow.glb", (gtlf) => {
     });
 
     scene.add(cow);
+
+    let mixer = new THREE.AnimationMixer(cow);
+    let idle = mixer.clipAction(gtlf.animations[12]);
+    let walk = mixer.clipAction(gtlf.animations[9]);
+    idle.play();
+
+    cows.push(new Map([["cow",cow], ["direction", direction], ["mixer", mixer], 
+        ["idle", idle], ["walk", walk], ["steps", 0]]));
 });
 
 modelLoader.load("models/redCow.glb", (gtlf) => {
     const cow = gtlf.scene;
-    // cow.scale.set(3, 3, 3);
+    let direction = Math.floor(Math.random() * 7);
+    cow.rotation.y = Math.PI * (direction * 0.25);
     cow.position.set(1.5, 0.5, 0);
 
     cow.traverse((part) => {
@@ -387,12 +397,59 @@ modelLoader.load("models/redCow.glb", (gtlf) => {
     });
 
     scene.add(cow);
+
+    let mixer = new THREE.AnimationMixer(cow);
+    let idle = mixer.clipAction(gtlf.animations[12]);
+    let walk = mixer.clipAction(gtlf.animations[9]);
+    idle.play();
+
+    cows.push(new Map([["cow",cow], ["direction", direction], ["mixer", mixer], 
+        ["idle", idle], ["walk", walk], ["steps", 0]]));
 });
 
 // Animate
+const clock = new THREE.Clock();
 function animate() {
     requestAnimationFrame(animate);
     
+    const delta = clock.getDelta();
+
+    cows.forEach(cow => {
+        if (cow.get("mixer")) {
+            cow.get("mixer").update(delta);
+        }
+
+        cow.get("cow").rotation.y = Math.PI * (cow.get("direction") * 0.25);
+
+        if (cow.get("cow").position.z < 37 && [0, 1, 7].includes(cow.get("direction"))) {
+            cow.get("idle").stop();
+            cow.get("walk").play();
+            cow.get("cow").position.z += 0.05;
+        }
+        if (cow.get("cow").position.z > -37 && [3, 4, 5].includes(cow.get("direction"))) {
+            cow.get("idle").stop();
+            cow.get("walk").play();
+            cow.get("cow").position.z -= 0.05;
+        }
+        if (cow.get("cow").position.x < 41 && [1, 2, 3].includes(cow.get("direction"))) {
+            cow.get("idle").stop();
+            cow.get("walk").play();
+            cow.get("cow").position.x += 0.05;
+        } 
+        if (cow.get("cow").position.x > -41 && [5, 6, 7].includes(cow.get("direction"))) {
+            cow.get("idle").stop();
+            cow.get("walk").play();
+            cow.get("cow").position.x -= 0.05;
+        }
+
+        if (cow.get("steps") > 150) {
+            cow.set("direction", Math.floor(Math.random() * 7));
+            cow.set("steps", 0);
+        } else {
+            cow.set("steps", cow.get("steps") + 1);
+        }
+    });
+
     controls.update();
 
     renderer.render(scene, camera);
