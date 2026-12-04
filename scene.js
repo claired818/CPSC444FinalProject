@@ -80,6 +80,7 @@ ground.receiveShadow = true;
 scene.add(ground);
 
 // Barn
+let obstacles = [];
 modelLoader.load("models/barn.glb", (gltf) => {
     const barn = gltf.scene;
     barn.scale.set(3, 3, 3);
@@ -93,6 +94,14 @@ modelLoader.load("models/barn.glb", (gltf) => {
     });
 
     scene.add(barn);
+
+    const collisionBox = new THREE.Box3();
+    collisionBox.setFromObject(barn);
+
+    collisionBox.min.set(barn.position.x - 10.75, 0, barn.position.z - 12.5);
+    collisionBox.max.set(barn.position.x + 10.75, barn.position.y + 25, barn.position.z + 12.5);
+
+    obstacles.push(collisionBox);
 });
 
 const barnFloorGeo = new THREE.BoxGeometry(20, 0.5, 20);
@@ -230,6 +239,14 @@ modelLoader.load("models/tree.glb", (gtlf) => {
     });
 
     scene.add(tree);
+
+    const collisionBox = new THREE.Box3();
+    collisionBox.setFromObject(tree);
+
+    collisionBox.min.set(tree.position.x - 0.5, 0, tree.position.z - 2.5);
+    collisionBox.max.set(tree.position.x + 2, tree.position.y + 5, tree.position.z);
+
+    obstacles.push(collisionBox);
 });
 
 modelLoader.load("models/tree.glb", (gtlf) => {
@@ -246,6 +263,14 @@ modelLoader.load("models/tree.glb", (gtlf) => {
     });
 
     scene.add(tree);
+    
+    const collisionBox = new THREE.Box3();
+    collisionBox.setFromObject(tree);
+
+    collisionBox.min.set(tree.position.x - 1.75, 0, tree.position.z - 2.75);
+    collisionBox.max.set(tree.position.x + 0.75, tree.position.y + 5, tree.position.z - 0.25);
+
+    obstacles.push(collisionBox);
 });
 
 modelLoader.load("models/tree.glb", (gtlf) => {
@@ -262,6 +287,10 @@ modelLoader.load("models/tree.glb", (gtlf) => {
     });
 
     scene.add(tree);
+    
+    const collisionBox = new THREE.Box3();
+    collisionBox.setFromObject(tree);
+    obstacles.push(collisionBox);
 });
 
 modelLoader.load("models/tree.glb", (gtlf) => {
@@ -278,6 +307,10 @@ modelLoader.load("models/tree.glb", (gtlf) => {
     });
 
     scene.add(tree);
+    
+    const collisionBox = new THREE.Box3();
+    collisionBox.setFromObject(tree);
+    obstacles.push(collisionBox);
 });
 
 modelLoader.load("models/tree.glb", (gtlf) => {
@@ -294,6 +327,10 @@ modelLoader.load("models/tree.glb", (gtlf) => {
     });
 
     scene.add(tree);
+    
+    const collisionBox = new THREE.Box3();
+    collisionBox.setFromObject(tree);
+    obstacles.push(collisionBox);
 });
 
 modelLoader.load("models/tree.glb", (gtlf) => {
@@ -310,6 +347,10 @@ modelLoader.load("models/tree.glb", (gtlf) => {
     });
 
     scene.add(tree);
+    
+    const collisionBox = new THREE.Box3();
+    collisionBox.setFromObject(tree);
+    obstacles.push(collisionBox);
 });
 
 modelLoader.load("models/tree.glb", (gtlf) => {
@@ -326,6 +367,10 @@ modelLoader.load("models/tree.glb", (gtlf) => {
     });
 
     scene.add(tree);
+
+    const collisionBox = new THREE.Box3();
+    collisionBox.setFromObject(tree);
+    obstacles.push(collisionBox);
 });
 
 modelLoader.load("models/tree.glb", (gtlf) => {
@@ -342,6 +387,10 @@ modelLoader.load("models/tree.glb", (gtlf) => {
     });
 
     scene.add(tree);
+    
+    const collisionBox = new THREE.Box3();
+    collisionBox.setFromObject(tree);
+    obstacles.push(collisionBox);
 });
 
 // Water
@@ -409,10 +458,18 @@ modelLoader.load("models/redCow.glb", (gtlf) => {
 
 // Animate
 const clock = new THREE.Clock();
+const obstacleHelpers = new WeakSet();
 function animate() {
     requestAnimationFrame(animate);
     
     const delta = clock.getDelta();
+
+    obstacles.forEach((collisionBox) => {
+        if (!obstacleHelpers.has(collisionBox)) {
+            scene.add(new THREE.Box3Helper(collisionBox, 0xff0000));
+            obstacleHelpers.add(collisionBox);
+        }
+    });
 
     cows.forEach(cow => {
         if (cow.get("mixer")) {
