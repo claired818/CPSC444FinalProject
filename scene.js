@@ -456,7 +456,7 @@ function addCow(coat) {
             const collisionBox = new THREE.Box3();
 
             cows.push(new Map([["cow",cow], ["direction", direction], ["mixer", mixer], 
-                ["idle", idle], ["walk", walk], ["steps", 0], ["box", collisionBox]]));
+                ["idle", idle], ["walk", walk], ["steps", 0], ["box", collisionBox], ["lastIntersection", 200]]));
         });
     } else {
         modelLoader.load("models/redCow.glb", (gtlf) => {
@@ -482,7 +482,7 @@ function addCow(coat) {
             const collisionBox = new THREE.Box3();
 
             cows.push(new Map([["cow",cow], ["direction", direction], ["mixer", mixer], 
-                ["idle", idle], ["walk", walk], ["steps", 0], ["box", collisionBox]]));
+                ["idle", idle], ["walk", walk], ["steps", 0], ["box", collisionBox], ["lastIntersection", 200]]));
         });
     }
 }
@@ -490,6 +490,9 @@ function addCow(coat) {
 // Starter Cows
 addCow("black");
 addCow("red");
+
+// Raycaster
+const raycaster = new THREE.Raycaster();
 
 // Animate
 const clock = new THREE.Clock();
@@ -502,6 +505,33 @@ function animate() {
         if (cow.get("mixer")) {
             cow.get("mixer").update(delta);
         }
+
+        const direction = new THREE.Vector3(0, 0, 1).applyQuaternion(cow.get("cow").quaternion);
+        let origin = cow.get("cow").position.clone();
+        origin.y = 4.5;
+        raycaster.set(origin, direction);
+
+        let rayHelper = cow.get("rayHelper");
+        if (!rayHelper) {
+            rayHelper = new THREE.ArrowHelper(direction, origin, 7, 0xffff00);
+            cow.set("rayHelper", rayHelper);
+            scene.add(rayHelper);
+        } else {
+            rayHelper.position.copy(origin);
+            rayHelper.setDirection(direction);
+            rayHelper.setLength(7);
+        }
+
+        cows.forEach(otherCow => {
+            let distance = Math.hypot(cow.get("cow").position.x - otherCow.get("cow").position.x, 
+                cow.get("cow").position.z - otherCow.get("cow").position.z);
+            if (raycaster.intersectObject(otherCow.get("cow"), true).length > 0 && 
+                cow.get("lastIntersection") >= 200 && otherCow.get("lastIntersection") >= 200) {
+                    addCow("black");
+                    cow.set("lastIntersection", 0);
+                    otherCow.set("lastIntersection", 0);
+            }
+        });
 
         cow.get("box").setFromObject(cow.get("cow"));
         if (cow.get("direction") == 0) {
@@ -582,6 +612,8 @@ function animate() {
         } else {
             cow.set("steps", cow.get("steps") + 1);
         }
+
+        cow.set("lastIntersection", cow.get("lastIntersection") + 1);
     });
 
     controls.update();
