@@ -290,6 +290,10 @@ modelLoader.load("models/tree.glb", (gtlf) => {
     
     const collisionBox = new THREE.Box3();
     collisionBox.setFromObject(tree);
+
+    collisionBox.min.set(tree.position.x - 2.75, 0, tree.position.z - 2);
+    collisionBox.max.set(tree.position.x, tree.position.y + 5, tree.position.z + 0.25);
+
     obstacles.push(collisionBox);
 });
 
@@ -310,6 +314,10 @@ modelLoader.load("models/tree.glb", (gtlf) => {
     
     const collisionBox = new THREE.Box3();
     collisionBox.setFromObject(tree);
+
+    collisionBox.min.set(tree.position.x - 2.75, 0, tree.position.z - 1);
+    collisionBox.max.set(tree.position.x - 0.5, tree.position.y + 5, tree.position.z + 1.75);
+
     obstacles.push(collisionBox);
 });
 
@@ -330,6 +338,10 @@ modelLoader.load("models/tree.glb", (gtlf) => {
     
     const collisionBox = new THREE.Box3();
     collisionBox.setFromObject(tree);
+
+    collisionBox.min.set(tree.position.x - 3, 0, tree.position.z - 1);
+    collisionBox.max.set(tree.position.x - 0.25, tree.position.y + 5, tree.position.z + 1.5);
+
     obstacles.push(collisionBox);
 });
 
@@ -350,6 +362,10 @@ modelLoader.load("models/tree.glb", (gtlf) => {
     
     const collisionBox = new THREE.Box3();
     collisionBox.setFromObject(tree);
+
+    collisionBox.min.set(tree.position.x - 2.25, 0, tree.position.z + 0.25);
+    collisionBox.max.set(tree.position.x + 0.5, tree.position.y + 5, tree.position.z + 2.5);
+
     obstacles.push(collisionBox);
 });
 
@@ -370,6 +386,10 @@ modelLoader.load("models/tree.glb", (gtlf) => {
 
     const collisionBox = new THREE.Box3();
     collisionBox.setFromObject(tree);
+
+    collisionBox.min.set(tree.position.x - 1, 0, tree.position.z + 0.5);
+    collisionBox.max.set(tree.position.x + 1.75, tree.position.y + 5, tree.position.z + 2.75);
+
     obstacles.push(collisionBox);
 });
 
@@ -390,6 +410,10 @@ modelLoader.load("models/tree.glb", (gtlf) => {
     
     const collisionBox = new THREE.Box3();
     collisionBox.setFromObject(tree);
+
+    collisionBox.min.set(tree.position.x + 0.5, 0, tree.position.z - 0.25);
+    collisionBox.max.set(tree.position.x + 2.5, tree.position.y + 5, tree.position.z + 2);
+
     obstacles.push(collisionBox);
 });
 
