@@ -430,75 +430,128 @@ water.position.set(36, 0.5, 33);
 
 scene.add(water);
 
+let cows = []; // a Map of the cows in the scene
+function addCow(coat) {
+    if (coat == "black") {
+        modelLoader.load("models/blackCow.glb", (gtlf) => {
+            const cow = gtlf.scene;
+            let direction = Math.floor(Math.random() * 7);
+            cow.rotation.y = Math.PI * (direction * 0.25);
+            cow.position.set(-1.5, 0.5, 0);
+
+            cow.traverse((part) => {
+                if (part.isMesh) {
+                    part.castShadow = true;
+                    part.receiveShadow = true;
+                }
+            });
+
+            scene.add(cow);
+
+            let mixer = new THREE.AnimationMixer(cow);
+            let idle = mixer.clipAction(gtlf.animations[12]);
+            let walk = mixer.clipAction(gtlf.animations[9]);
+            idle.play();
+
+            const collisionBox = new THREE.Box3();
+
+            cows.push(new Map([["cow",cow], ["direction", direction], ["mixer", mixer], 
+                ["idle", idle], ["walk", walk], ["steps", 0], ["box", collisionBox]]));
+        });
+    } else {
+        modelLoader.load("models/redCow.glb", (gtlf) => {
+            const cow = gtlf.scene;
+            let direction = Math.floor(Math.random() * 7);
+            cow.rotation.y = Math.PI * (direction * 0.25);
+            cow.position.set(1.5, 0.5, 0);
+
+            cow.traverse((part) => {
+                if (part.isMesh) {
+                    part.castShadow = true;
+                    part.receiveShadow = true;
+                }
+            });
+
+            scene.add(cow);
+
+            let mixer = new THREE.AnimationMixer(cow);
+            let idle = mixer.clipAction(gtlf.animations[12]);
+            let walk = mixer.clipAction(gtlf.animations[9]);
+            idle.play();
+
+            const collisionBox = new THREE.Box3();
+
+            cows.push(new Map([["cow",cow], ["direction", direction], ["mixer", mixer], 
+                ["idle", idle], ["walk", walk], ["steps", 0], ["box", collisionBox]]));
+        });
+    }
+}
+
 // Starter Cows
-let cows = []; // contains {model, direction, genetics, mixer, idle, walk}
-modelLoader.load("models/blackCow.glb", (gtlf) => {
-    const cow = gtlf.scene;
-    let direction = Math.floor(Math.random() * 7);
-    cow.rotation.y = Math.PI * (direction * 0.25);
-    cow.position.set(-1.5, 0.5, 0);
-
-    cow.traverse((part) => {
-        if (part.isMesh) {
-            part.castShadow = true;
-            part.receiveShadow = true;
-        }
-    });
-
-    scene.add(cow);
-
-    let mixer = new THREE.AnimationMixer(cow);
-    let idle = mixer.clipAction(gtlf.animations[12]);
-    let walk = mixer.clipAction(gtlf.animations[9]);
-    idle.play();
-
-    cows.push(new Map([["cow",cow], ["direction", direction], ["mixer", mixer], 
-        ["idle", idle], ["walk", walk], ["steps", 0]]));
-});
-
-modelLoader.load("models/redCow.glb", (gtlf) => {
-    const cow = gtlf.scene;
-    let direction = Math.floor(Math.random() * 7);
-    cow.rotation.y = Math.PI * (direction * 0.25);
-    cow.position.set(1.5, 0.5, 0);
-
-    cow.traverse((part) => {
-        if (part.isMesh) {
-            part.castShadow = true;
-            part.receiveShadow = true;
-        }
-    });
-
-    scene.add(cow);
-
-    let mixer = new THREE.AnimationMixer(cow);
-    let idle = mixer.clipAction(gtlf.animations[12]);
-    let walk = mixer.clipAction(gtlf.animations[9]);
-    idle.play();
-
-    cows.push(new Map([["cow",cow], ["direction", direction], ["mixer", mixer], 
-        ["idle", idle], ["walk", walk], ["steps", 0]]));
-});
+addCow("black");
+addCow("red");
 
 // Animate
 const clock = new THREE.Clock();
-const obstacleHelpers = new WeakSet();
 function animate() {
     requestAnimationFrame(animate);
     
     const delta = clock.getDelta();
 
-    obstacles.forEach((collisionBox) => {
-        if (!obstacleHelpers.has(collisionBox)) {
-            scene.add(new THREE.Box3Helper(collisionBox, 0xff0000));
-            obstacleHelpers.add(collisionBox);
-        }
-    });
-
     cows.forEach(cow => {
         if (cow.get("mixer")) {
             cow.get("mixer").update(delta);
         }
+
+        cow.get("box").setFromObject(cow.get("cow"));
+        if (cow.get("direction") == 0) {
+            cow.get("box").min.set(cow.get("cow").position.x - 1.25, 0, 
+                cow.get("cow").position.z - 3);
+            cow.get("box").max.set(cow.get("cow").position.x + 1.25, cow.get("cow").position.y + 5, 
+                cow.get("cow").position.z + 5);
+        } else if (cow.get("direction") == 1) {
+            cow.get("box").min.set(cow.get("cow").position.x - 2.25, 0, 
+                cow.get("cow").position.z - 2.5);
+            cow.get("box").max.set(cow.get("cow").position.x + 3.5, cow.get("cow").position.y + 5, 
+                cow.get("cow").position.z + 4);
+        } else if (cow.get("direction") == 2) {
+            cow.get("box").min.set(cow.get("cow").position.x - 2.5, 0, 
+                cow.get("cow").position.z - 1);
+            cow.get("box").max.set(cow.get("cow").position.x + 5, cow.get("cow").position.y + 5, 
+                cow.get("cow").position.z + 1);
+        } else if (cow.get("direction") == 3) {
+            cow.get("box").min.set(cow.get("cow").position.x - 2.25, 0, 
+                cow.get("cow").position.z - 4);
+            cow.get("box").max.set(cow.get("cow").position.x + 3.5, cow.get("cow").position.y + 5, 
+                cow.get("cow").position.z + 2.5);
+        } else if (cow.get("direction") == 4) {
+            cow.get("box").min.set(cow.get("cow").position.x - 1.25, 0, 
+                cow.get("cow").position.z - 5);
+            cow.get("box").max.set(cow.get("cow").position.x + 1.25, cow.get("cow").position.y + 5, 
+                cow.get("cow").position.z + 3);
+        } else if (cow.get("direction") == 5) {
+            cow.get("box").min.set(cow.get("cow").position.x - 3.5, 0, 
+                cow.get("cow").position.z - 4);
+            cow.get("box").max.set(cow.get("cow").position.x + 2.25, cow.get("cow").position.y + 5, 
+                cow.get("cow").position.z + 2.5);
+        } else if (cow.get("direction") == 6) {
+            cow.get("box").min.set(cow.get("cow").position.x - 5, 0, 
+                cow.get("cow").position.z - 1);
+            cow.get("box").max.set(cow.get("cow").position.x + 2.5, cow.get("cow").position.y + 5, 
+                cow.get("cow").position.z + 1);
+        } else {
+            cow.get("box").min.set(cow.get("cow").position.x - 3.5, 0, 
+                cow.get("cow").position.z - 2.5);
+            cow.get("box").max.set(cow.get("cow").position.x + 2.25, cow.get("cow").position.y + 5, 
+                cow.get("cow").position.z + 4);
+        }
+
+        obstacles.forEach(obstacle => {
+            if (cow.get("box").intersectsBox(obstacle)) {
+                cow.set("direction", Math.floor(Math.random() * 7));
+                cow.set("steps", 0);
+            }
+        });
 
         cow.get("cow").rotation.y = Math.PI * (cow.get("direction") * 0.25);
 
