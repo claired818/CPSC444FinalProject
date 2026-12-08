@@ -36,6 +36,17 @@ const modelLoader = new GLTFLoader();
 // Texture Loader
 const textureLoader = new THREE.TextureLoader();
 
+// Progress Message
+const progressMessage = document.createElement("div");
+progressMessage.style.position = "fixed";
+progressMessage.style.top = "24px";
+progressMessage.style.left = "24px";
+progressMessage.style.fontFamily = "serif";
+progressMessage.style.fontSize = "24px";
+progressMessage.style.color = "#000000";
+progressMessage.style.zIndex = "10";
+document.body.appendChild(progressMessage);
+
 // Ambient Light
 const ambientLight = new THREE.AmbientLight(
     0xffffff,
@@ -431,7 +442,8 @@ water.position.set(36, 0.5, 33);
 scene.add(water);
 
 let cows = []; // a Map of the cows in the scene
-function addCow(genes) {
+let redCowsBorn = 0;
+function addCow(genes, born = false) {
     if (genes.includes("A")) {
         modelLoader.load("models/blackCow.glb", (gtlf) => {
             const cow = gtlf.scene;
@@ -483,6 +495,10 @@ function addCow(genes) {
             cows.push(new Map([["cow",cow], ["direction", direction], ["mixer", mixer], 
                 ["walk", walk], ["steps", 0], ["box", collisionBox], 
                 ["lastIntersection", 0], ["genes", genes]]));
+
+            if (born) {
+                redCowsBorn++;
+            }
         });
     }
 }
@@ -499,122 +515,120 @@ const clock = new THREE.Clock();
 function animate() {
     requestAnimationFrame(animate);
     
-    const delta = clock.getDelta();
+    if (redCowsBorn < 10) {
+        const delta = clock.getDelta();
 
-    cows.forEach(cow => {
-        if (cow.get("mixer")) {
-            cow.get("mixer").update(delta);
-        }
-
-        const direction = new THREE.Vector3(0, 0, 1).applyQuaternion(cow.get("cow").quaternion);
-        let origin = cow.get("cow").position.clone();
-        origin.y = 4.5;
-        raycaster.set(origin, direction);
-
-        let rayHelper = cow.get("rayHelper");
-        if (!rayHelper) {
-            rayHelper = new THREE.ArrowHelper(direction, origin, 7, 0xffff00);
-            cow.set("rayHelper", rayHelper);
-            scene.add(rayHelper);
-        } else {
-            rayHelper.position.copy(origin);
-            rayHelper.setDirection(direction);
-            rayHelper.setLength(7);
-        }
-
-        cows.forEach(otherCow => {
-            let distance = Math.hypot(cow.get("cow").position.x - otherCow.get("cow").position.x, 
-                cow.get("cow").position.z - otherCow.get("cow").position.z);
-            if (raycaster.intersectObject(otherCow.get("cow"), true).length > 0 && 
-                cow.get("lastIntersection") >= 200 && otherCow.get("lastIntersection") >= 200) {
-                    let newGenes = [];
-                    newGenes.push(cow.get("genes")[Math.floor(Math.random() * 2)]);
-                    newGenes.push(otherCow.get("genes")[Math.floor(Math.random() * 2)]);
-                    addCow(newGenes);
-                    
-                    cow.set("lastIntersection", 0);
-                    otherCow.set("lastIntersection", 0);
+        cows.forEach(cow => {
+            if (cow.get("mixer")) {
+                cow.get("mixer").update(delta);
             }
-        });
 
-        cow.get("box").setFromObject(cow.get("cow"));
-        if (cow.get("direction") == 0) {
-            cow.get("box").min.set(cow.get("cow").position.x - 1.25, 0, 
-                cow.get("cow").position.z - 3);
-            cow.get("box").max.set(cow.get("cow").position.x + 1.25, cow.get("cow").position.y + 5, 
-                cow.get("cow").position.z + 5);
-        } else if (cow.get("direction") == 1) {
-            cow.get("box").min.set(cow.get("cow").position.x - 2.25, 0, 
-                cow.get("cow").position.z - 2.5);
-            cow.get("box").max.set(cow.get("cow").position.x + 3.5, cow.get("cow").position.y + 5, 
-                cow.get("cow").position.z + 4);
-        } else if (cow.get("direction") == 2) {
-            cow.get("box").min.set(cow.get("cow").position.x - 2.5, 0, 
-                cow.get("cow").position.z - 1);
-            cow.get("box").max.set(cow.get("cow").position.x + 5, cow.get("cow").position.y + 5, 
-                cow.get("cow").position.z + 1);
-        } else if (cow.get("direction") == 3) {
-            cow.get("box").min.set(cow.get("cow").position.x - 2.25, 0, 
-                cow.get("cow").position.z - 4);
-            cow.get("box").max.set(cow.get("cow").position.x + 3.5, cow.get("cow").position.y + 5, 
-                cow.get("cow").position.z + 2.5);
-        } else if (cow.get("direction") == 4) {
-            cow.get("box").min.set(cow.get("cow").position.x - 1.25, 0, 
-                cow.get("cow").position.z - 5);
-            cow.get("box").max.set(cow.get("cow").position.x + 1.25, cow.get("cow").position.y + 5, 
-                cow.get("cow").position.z + 3);
-        } else if (cow.get("direction") == 5) {
-            cow.get("box").min.set(cow.get("cow").position.x - 3.5, 0, 
-                cow.get("cow").position.z - 4);
-            cow.get("box").max.set(cow.get("cow").position.x + 2.25, cow.get("cow").position.y + 5, 
-                cow.get("cow").position.z + 2.5);
-        } else if (cow.get("direction") == 6) {
-            cow.get("box").min.set(cow.get("cow").position.x - 5, 0, 
-                cow.get("cow").position.z - 1);
-            cow.get("box").max.set(cow.get("cow").position.x + 2.5, cow.get("cow").position.y + 5, 
-                cow.get("cow").position.z + 1);
-        } else {
-            cow.get("box").min.set(cow.get("cow").position.x - 3.5, 0, 
-                cow.get("cow").position.z - 2.5);
-            cow.get("box").max.set(cow.get("cow").position.x + 2.25, cow.get("cow").position.y + 5, 
-                cow.get("cow").position.z + 4);
-        }
+            const direction = new THREE.Vector3(0, 0, 1).applyQuaternion(cow.get("cow").quaternion);
+            let origin = cow.get("cow").position.clone();
+            origin.y = 4.5;
+            raycaster.set(origin, direction);
 
-        obstacles.forEach(obstacle => {
-            if (cow.get("box").intersectsBox(obstacle)) {
+            cows.forEach(otherCow => {
+                let distance = Math.hypot(cow.get("cow").position.x - otherCow.get("cow").position.x, 
+                    cow.get("cow").position.z - otherCow.get("cow").position.z);
+                if (raycaster.intersectObject(otherCow.get("cow"), true).length > 0 && 
+                    cow.get("lastIntersection") >= 200 && otherCow.get("lastIntersection") >= 200) {
+                        let newGenes = [];
+                        newGenes.push(cow.get("genes")[Math.floor(Math.random() * 2)]);
+                        newGenes.push(otherCow.get("genes")[Math.floor(Math.random() * 2)]);
+                        addCow(newGenes, true);
+                        
+                        cow.set("lastIntersection", 0);
+                        otherCow.set("lastIntersection", 0);
+                }
+            });
+
+            cow.get("box").setFromObject(cow.get("cow"));
+            if (cow.get("direction") == 0) {
+                cow.get("box").min.set(cow.get("cow").position.x - 1.25, 0, 
+                    cow.get("cow").position.z - 3);
+                cow.get("box").max.set(cow.get("cow").position.x + 1.25, cow.get("cow").position.y + 5, 
+                    cow.get("cow").position.z + 5);
+            } else if (cow.get("direction") == 1) {
+                cow.get("box").min.set(cow.get("cow").position.x - 2.25, 0, 
+                    cow.get("cow").position.z - 2.5);
+                cow.get("box").max.set(cow.get("cow").position.x + 3.5, cow.get("cow").position.y + 5, 
+                    cow.get("cow").position.z + 4);
+            } else if (cow.get("direction") == 2) {
+                cow.get("box").min.set(cow.get("cow").position.x - 2.5, 0, 
+                    cow.get("cow").position.z - 1);
+                cow.get("box").max.set(cow.get("cow").position.x + 5, cow.get("cow").position.y + 5, 
+                    cow.get("cow").position.z + 1);
+            } else if (cow.get("direction") == 3) {
+                cow.get("box").min.set(cow.get("cow").position.x - 2.25, 0, 
+                    cow.get("cow").position.z - 4);
+                cow.get("box").max.set(cow.get("cow").position.x + 3.5, cow.get("cow").position.y + 5, 
+                    cow.get("cow").position.z + 2.5);
+            } else if (cow.get("direction") == 4) {
+                cow.get("box").min.set(cow.get("cow").position.x - 1.25, 0, 
+                    cow.get("cow").position.z - 5);
+                cow.get("box").max.set(cow.get("cow").position.x + 1.25, cow.get("cow").position.y + 5, 
+                    cow.get("cow").position.z + 3);
+            } else if (cow.get("direction") == 5) {
+                cow.get("box").min.set(cow.get("cow").position.x - 3.5, 0, 
+                    cow.get("cow").position.z - 4);
+                cow.get("box").max.set(cow.get("cow").position.x + 2.25, cow.get("cow").position.y + 5, 
+                    cow.get("cow").position.z + 2.5);
+            } else if (cow.get("direction") == 6) {
+                cow.get("box").min.set(cow.get("cow").position.x - 5, 0, 
+                    cow.get("cow").position.z - 1);
+                cow.get("box").max.set(cow.get("cow").position.x + 2.5, cow.get("cow").position.y + 5, 
+                    cow.get("cow").position.z + 1);
+            } else {
+                cow.get("box").min.set(cow.get("cow").position.x - 3.5, 0, 
+                    cow.get("cow").position.z - 2.5);
+                cow.get("box").max.set(cow.get("cow").position.x + 2.25, cow.get("cow").position.y + 5, 
+                    cow.get("cow").position.z + 4);
+            }
+
+            obstacles.forEach(obstacle => {
+                if (cow.get("box").intersectsBox(obstacle)) {
+                    cow.set("direction", Math.floor(Math.random() * 8));
+                    cow.set("steps", 0);
+                }
+            });
+
+            cow.get("cow").rotation.y = Math.PI * (cow.get("direction") * 0.25);
+
+            if (cow.get("cow").position.z < 37 && [0, 1, 7].includes(cow.get("direction"))) {
+                cow.get("walk").play();
+                cow.get("cow").position.z += 0.05;
+            }
+            if (cow.get("cow").position.z > -37 && [3, 4, 5].includes(cow.get("direction"))) {
+                cow.get("walk").play();
+                cow.get("cow").position.z -= 0.05;
+            }
+            if (cow.get("cow").position.x < 41 && [1, 2, 3].includes(cow.get("direction"))) {
+                cow.get("walk").play();
+                cow.get("cow").position.x += 0.05;
+            } 
+            if (cow.get("cow").position.x > -41 && [5, 6, 7].includes(cow.get("direction"))) {
+                cow.get("walk").play();
+                cow.get("cow").position.x -= 0.05;
+            }
+
+            if (cow.get("steps") > 150) {
                 cow.set("direction", Math.floor(Math.random() * 8));
                 cow.set("steps", 0);
+            } else {
+                cow.set("steps", cow.get("steps") + 1);
             }
+
+            cow.set("lastIntersection", cow.get("lastIntersection") + 1);
         });
 
-        cow.get("cow").rotation.y = Math.PI * (cow.get("direction") * 0.25);
+        if (cows.length > 15) {
+            let removedCow = cows.shift();
+            scene.remove(removedCow.get("cow"));
+        }
+    }
 
-        if (cow.get("cow").position.z < 37 && [0, 1, 7].includes(cow.get("direction"))) {
-            cow.get("walk").play();
-            cow.get("cow").position.z += 0.05;
-        }
-        if (cow.get("cow").position.z > -37 && [3, 4, 5].includes(cow.get("direction"))) {
-            cow.get("walk").play();
-            cow.get("cow").position.z -= 0.05;
-        }
-        if (cow.get("cow").position.x < 41 && [1, 2, 3].includes(cow.get("direction"))) {
-            cow.get("walk").play();
-            cow.get("cow").position.x += 0.05;
-        } 
-        if (cow.get("cow").position.x > -41 && [5, 6, 7].includes(cow.get("direction"))) {
-            cow.get("walk").play();
-            cow.get("cow").position.x -= 0.05;
-        }
-
-        if (cow.get("steps") > 150) {
-            cow.set("direction", Math.floor(Math.random() * 8));
-            cow.set("steps", 0);
-        } else {
-            cow.set("steps", cow.get("steps") + 1);
-        }
-
-        cow.set("lastIntersection", cow.get("lastIntersection") + 1);
-    });
+    progressMessage.textContent = `Red Cows Born: ${redCowsBorn} / 10`;
 
     controls.update();
 
