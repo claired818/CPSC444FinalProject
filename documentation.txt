@@ -1,0 +1,12 @@
+Controls:
+  Left-Click - rotate camera
+  Right-Click - pan camera
+  Scroll-Wheel - zoom camera
+  B - adds a homozygous black cow
+  H - adds a heterozygous black cow
+  R - adds a homozygous red cow
+
+Description:
+  This project simulates basic cow color genetics. There are red and black cows, and they spawn in more cows based on real life color genetics. The goal is to manage your 
+    population to eventually produce 10 red cows by adding more cows in. One challenge I encountered was the collision boxes on the cows. With the rotation of the models, I 
+    had to figure out the exact bounds for each different rotation.
