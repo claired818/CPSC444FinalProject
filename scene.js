@@ -86,7 +86,7 @@ scene.add(ambientLight);
 // Directional Light
 const directionalLight = new THREE.DirectionalLight(
     0xccbb00,
-    1
+    15
 );
 
 directionalLight.position.set(-80, 25, 0);
