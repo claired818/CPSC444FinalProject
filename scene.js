@@ -431,11 +431,11 @@ water.position.set(36, 0.5, 33);
 scene.add(water);
 
 let cows = []; // a Map of the cows in the scene
-function addCow(coat) {
-    if (coat == "black") {
+function addCow(genes) {
+    if (genes.includes("A")) {
         modelLoader.load("models/blackCow.glb", (gtlf) => {
             const cow = gtlf.scene;
-            let direction = Math.floor(Math.random() * 7);
+            let direction = Math.floor(Math.random() * 8);
             cow.rotation.y = Math.PI * (direction * 0.25);
             cow.position.set(-1.5, 0.5, 0);
 
@@ -449,19 +449,19 @@ function addCow(coat) {
             scene.add(cow);
 
             let mixer = new THREE.AnimationMixer(cow);
-            let idle = mixer.clipAction(gtlf.animations[12]);
             let walk = mixer.clipAction(gtlf.animations[9]);
-            idle.play();
-
+            walk.play();
+            
             const collisionBox = new THREE.Box3();
 
             cows.push(new Map([["cow",cow], ["direction", direction], ["mixer", mixer], 
-                ["idle", idle], ["walk", walk], ["steps", 0], ["box", collisionBox], ["lastIntersection", 200]]));
+                ["walk", walk], ["steps", 0], ["box", collisionBox], 
+                ["lastIntersection", 0], ["genes", genes]]));
         });
     } else {
         modelLoader.load("models/redCow.glb", (gtlf) => {
             const cow = gtlf.scene;
-            let direction = Math.floor(Math.random() * 7);
+            let direction = Math.floor(Math.random() * 8);
             cow.rotation.y = Math.PI * (direction * 0.25);
             cow.position.set(1.5, 0.5, 0);
 
@@ -475,21 +475,21 @@ function addCow(coat) {
             scene.add(cow);
 
             let mixer = new THREE.AnimationMixer(cow);
-            let idle = mixer.clipAction(gtlf.animations[12]);
             let walk = mixer.clipAction(gtlf.animations[9]);
-            idle.play();
-
+            walk.play();
+            
             const collisionBox = new THREE.Box3();
 
             cows.push(new Map([["cow",cow], ["direction", direction], ["mixer", mixer], 
-                ["idle", idle], ["walk", walk], ["steps", 0], ["box", collisionBox], ["lastIntersection", 200]]));
+                ["walk", walk], ["steps", 0], ["box", collisionBox], 
+                ["lastIntersection", 0], ["genes", genes]]));
         });
     }
 }
 
 // Starter Cows
-addCow("black");
-addCow("red");
+addCow(["A", "A"]); // homozygous black cow
+addCow(["a", "a"]); // homozygous red cow
 
 // Raycaster
 const raycaster = new THREE.Raycaster();
@@ -527,7 +527,11 @@ function animate() {
                 cow.get("cow").position.z - otherCow.get("cow").position.z);
             if (raycaster.intersectObject(otherCow.get("cow"), true).length > 0 && 
                 cow.get("lastIntersection") >= 200 && otherCow.get("lastIntersection") >= 200) {
-                    addCow("black");
+                    let newGenes = [];
+                    newGenes.push(cow.get("genes")[Math.floor(Math.random() * 2)]);
+                    newGenes.push(otherCow.get("genes")[Math.floor(Math.random() * 2)]);
+                    addCow(newGenes);
+                    
                     cow.set("lastIntersection", 0);
                     otherCow.set("lastIntersection", 0);
             }
@@ -578,7 +582,7 @@ function animate() {
 
         obstacles.forEach(obstacle => {
             if (cow.get("box").intersectsBox(obstacle)) {
-                cow.set("direction", Math.floor(Math.random() * 7));
+                cow.set("direction", Math.floor(Math.random() * 8));
                 cow.set("steps", 0);
             }
         });
@@ -586,28 +590,24 @@ function animate() {
         cow.get("cow").rotation.y = Math.PI * (cow.get("direction") * 0.25);
 
         if (cow.get("cow").position.z < 37 && [0, 1, 7].includes(cow.get("direction"))) {
-            cow.get("idle").stop();
             cow.get("walk").play();
             cow.get("cow").position.z += 0.05;
         }
         if (cow.get("cow").position.z > -37 && [3, 4, 5].includes(cow.get("direction"))) {
-            cow.get("idle").stop();
             cow.get("walk").play();
             cow.get("cow").position.z -= 0.05;
         }
         if (cow.get("cow").position.x < 41 && [1, 2, 3].includes(cow.get("direction"))) {
-            cow.get("idle").stop();
             cow.get("walk").play();
             cow.get("cow").position.x += 0.05;
         } 
         if (cow.get("cow").position.x > -41 && [5, 6, 7].includes(cow.get("direction"))) {
-            cow.get("idle").stop();
             cow.get("walk").play();
             cow.get("cow").position.x -= 0.05;
         }
 
         if (cow.get("steps") > 150) {
-            cow.set("direction", Math.floor(Math.random() * 7));
+            cow.set("direction", Math.floor(Math.random() * 8));
             cow.set("steps", 0);
         } else {
             cow.set("steps", cow.get("steps") + 1);
